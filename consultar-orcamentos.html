@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MecSystem - Consultar Orçamentos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>
+          <img src="imagens/logo-Mec.png" alt="MecSystem" class="logo" />
+          <span class="nome-oficina" data-placeholder="Nome da mecânica"></span>
+        </h1>
+      </header>
+
+      <main class="main-container">
+        <aside class="sidebar">
+          <nav>
+            <a href="index.html">Início</a>
+            <a href="buscar.html">Buscar</a>
+            <a href="cadastrar.html">Cadastrar</a>
+            <a href="orcamento.html">Orçamento</a>
+            <a href="consultar-orcamentos.html" class="active">
+              Consultar orçamentos
+            </a>
+            <a href="#" id="btnSair">Sair</a>
+          </nav>
+        </aside>
+
+        <section class="content">
+          <h2>Orçamentos cadastrados</h2>
+
+          <p id="mensagemConsulta"></p>
+
+          <div id="listaOrcamentos">Carregando orçamentos...</div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./js/consultarOrcamentos.js"></script>
+    <script type="module" src="./js/dadosOficina.js"></script>
+    <script type="module" src="./js/sair.js"></script>
+  </body>
+</html>

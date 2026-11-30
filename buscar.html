@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MecSystem-Buscar</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Cabeçalho-->
+      <header class="header">
+        <!--início header-->
+        <h1>
+          <img src="imagens/logo-Mec.png" alt="MecSystem" class="logo" />
+          <span
+            class="nome-oficina"
+            contenteditable="true"
+            spellcheck="false"
+            data-placeholder="Nome da mecânica"
+          ></span>
+        </h1>
+      </header>
+      <!--fim header-->
+      <!--início conteúdo principal-->
+      <main class="main-container">
+        <aside class="sidebar">
+          <nav>
+            <a href="index.html">Início</a>
+            <a href="buscar.html" class="active">Buscar</a>
+            <a href="cadastrar.html">Cadastrar</a>
+            <a href="orcamento.html">Orçamento</a>
+            <a href="consultar-orcamentos.html">Consultar Orçamentos</a>
+            <a href="#" id="btnSair">Sair</a>
+          </nav>
+        </aside>
+        <!--fim aside-->
+        <!--conteúdo principal-->
+        <section class="content">
+          <h2>Buscar Cliente ou Veículo</h2>
+
+          <div class="search-area">
+            <input
+              type="text"
+              id="campoBusca"
+              placeholder="Digite o nome, CPF/CNPJ ou placa do veículo"
+            />
+
+            <button type="button" id="btnBuscar">Buscar</button>
+          </div>
+
+          <div class="result-area" id="resultadoBusca">
+            <h3>Resultado da busca</h3>
+            <p>
+              Digite os dados do cliente ou a placa do veículo para pesquisar.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./js/buscar.js"></script>
+    <script type="module" src="./js/dadosOficina.js"></script>
+    <script type="module" src="./js/sair.js"></script>
+  </body>
+</html>

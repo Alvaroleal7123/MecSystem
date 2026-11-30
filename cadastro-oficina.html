@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MecSystem - Cadastro da Oficina</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>
+          <img src="imagens/logo-Mec.png" alt="MecSystem" class="logo" />
+          <span>Cadastro da Oficina</span>
+        </h1>
+      </header>
+
+      <main class="main-container">
+        <section class="content">
+          <div class="welcome-message">
+            <h2>Vamos começar!</h2>
+            <p>
+              Cadastre os dados da sua mecânica para começar a utilizar o
+              MecSystem.
+            </p>
+          </div>
+
+          <form id="formCadastroOficina">
+            <div class="campo-formulario">
+              <label for="nomeOficina">Nome da mecânica</label>
+              <input
+                type="text"
+                id="nomeOficina"
+                placeholder="Ex: Mecânica do João"
+                required
+              />
+            </div>
+
+            <div class="campo-formulario">
+              <label for="proprietario">Nome do proprietário</label>
+              <input
+                type="text"
+                id="proprietario"
+                placeholder="Digite o nome do proprietário"
+                required
+              />
+            </div>
+
+            <div class="campo-formulario">
+              <label for="nomeUsuario">Nome do administrador</label>
+              <input
+                type="text"
+                id="nomeUsuario"
+                placeholder="Como deseja ser identificado no sistema?"
+                required
+              />
+            </div>
+
+            <p id="mensagem" class="mensagem"></p>
+
+            <button type="submit" id="btnCadastrarOficina">
+              Cadastrar oficina
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./js/cadastroOficinas.js"></script>
+  </body>
+</html>
