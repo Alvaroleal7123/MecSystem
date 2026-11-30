@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Acesso ao sistema de gerenciamento de oficinas MecSystem."
+    />
     <title>Login - MecSystem</title>
     <link rel="stylesheet" href="style.css" />
     <style>
@@ -162,16 +166,17 @@
   <body>
     <main class="login-container">
       <div class="login-logo">
-        <img src="imagens/logo-MecSistem.png" alt="MecSystem" />
+        <img src="imagens/logo-mecsystem.png" alt="MecSystem" />
         <h1>MecSystem</h1>
         <p>Sistema de gerenciamento de oficinas</p>
       </div>
-      <form id="formLogin">
+      <form id="formLogin" method="post" action="#" novalidate>
         <div class="campo">
           <label for="email">E-mail</label>
           <input
             type="email"
             id="email"
+            name="email"
             placeholder="Digite seu e-mail"
             autocomplete="username"
             required
@@ -183,6 +188,7 @@
             <input
               type="password"
               id="senha"
+              name="senha"
               placeholder="Digite sua senha"
               autocomplete="current-password"
               required
