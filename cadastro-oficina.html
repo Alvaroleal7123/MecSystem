@@ -5,28 +5,313 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MecSystem - Cadastro da Oficina</title>
     <link rel="stylesheet" href="style.css" />
+
+    <style>
+      .pagina-cadastro-oficina {
+        background: #17202e;
+        min-height: 100vh;
+        color: #222;
+      }
+
+      .pagina-cadastro-oficina .container {
+        width: 94%;
+        max-width: 1100px;
+        margin: 20px auto;
+      }
+
+      .pagina-cadastro-oficina .header {
+        padding: 10px 15px 25px;
+      }
+
+      .pagina-cadastro-oficina .header h1 {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        color: white;
+        font-size: 28px;
+      }
+
+      .pagina-cadastro-oficina .logo {
+        width: 180px;
+        height: 90px;
+        object-fit: contain;
+      }
+
+      .pagina-cadastro-oficina .main-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 650px;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #e9edf2, #dce3eb);
+        border-radius: 15px;
+      }
+
+      .pagina-cadastro-oficina .content {
+        width: 100%;
+        max-width: 780px;
+        flex: none;
+        padding: 40px;
+        background: #fff;
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.13);
+      }
+
+      .pagina-cadastro-oficina .welcome-message {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .pagina-cadastro-oficina .welcome-message h2 {
+        color: #17202e;
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 12px;
+      }
+
+      .pagina-cadastro-oficina .welcome-message p {
+        color: #667085;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .pagina-cadastro-oficina #formCadastroOficina {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .pagina-cadastro-oficina .campo-formulario {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pagina-cadastro-oficina .campo-formulario label {
+        color: #344054;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .pagina-cadastro-oficina .campo-formulario input {
+        width: 100%;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #f9fafb;
+        color: #222;
+        font-size: 15px;
+        outline: none;
+        transition: 0.2s;
+      }
+
+      .pagina-cadastro-oficina .campo-formulario input:focus {
+        border-color: #3498db;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
+      }
+
+      .pagina-cadastro-oficina #mensagem {
+        grid-column: 1 / -1;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .pagina-cadastro-oficina #mensagem.erro {
+        color: #c62828;
+      }
+
+      .pagina-cadastro-oficina #mensagem.sucesso {
+        color: #218838;
+      }
+
+      .pagina-cadastro-oficina #btnCadastrarOficina {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding: 15px;
+        margin-top: 5px;
+        border-radius: 8px;
+        background: #3498db;
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        transition: 0.2s;
+      }
+
+      .pagina-cadastro-oficina #btnCadastrarOficina:hover {
+        background: #247bb5;
+      }
+
+      .pagina-cadastro-oficina #btnCadastrarOficina:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      /* TELA DE CONFIRMAÇÃO */
+
+      .pagina-cadastro-oficina #confirmacaoCadastro {
+        display: none;
+        text-align: center;
+        padding: 15px 5px 5px;
+      }
+
+      .pagina-cadastro-oficina .icone-confirmacao {
+        font-size: 58px;
+        color: #28a745;
+        margin-bottom: 15px;
+      }
+
+      .pagina-cadastro-oficina #confirmacaoCadastro h2 {
+        color: #17202e;
+        font-size: 28px;
+        margin-bottom: 15px;
+      }
+
+      .pagina-cadastro-oficina #confirmacaoCadastro p {
+        color: #667085;
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 15px;
+      }
+
+      .pagina-cadastro-oficina #emailConfirmacao {
+        color: #17202e;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+      }
+
+      .pagina-cadastro-oficina #btnIrLogin {
+        width: 100%;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 8px;
+        background: #3498db;
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+      }
+
+      .pagina-cadastro-oficina #btnIrLogin:hover {
+        background: #247bb5;
+      }
+
+      @media (max-width: 768px) {
+        .pagina-cadastro-oficina .container {
+          width: 100%;
+          margin: 0;
+        }
+
+        .pagina-cadastro-oficina .header {
+          padding: 15px;
+        }
+
+        .pagina-cadastro-oficina .header h1 {
+          gap: 12px;
+          font-size: 21px;
+        }
+
+        .pagina-cadastro-oficina .logo {
+          width: 125px;
+          height: 70px;
+        }
+
+        .pagina-cadastro-oficina .main-container {
+          min-height: auto;
+          padding: 20px 12px;
+          border-radius: 0;
+        }
+
+        .pagina-cadastro-oficina .content {
+          padding: 25px 18px;
+          border-radius: 12px;
+        }
+
+        .pagina-cadastro-oficina .welcome-message h2 {
+          font-size: 27px;
+        }
+
+        .pagina-cadastro-oficina .welcome-message p {
+          font-size: 14px;
+        }
+
+        .pagina-cadastro-oficina #formCadastroOficina {
+          grid-template-columns: 1fr;
+          gap: 17px;
+        }
+
+        .pagina-cadastro-oficina #mensagem,
+        .pagina-cadastro-oficina #btnCadastrarOficina {
+          grid-column: 1;
+        }
+
+        .pagina-cadastro-oficina #confirmacaoCadastro h2 {
+          font-size: 24px;
+        }
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="pagina-cadastro-oficina">
     <div class="container">
+
       <header class="header">
         <h1>
-          <img src="imagens/logo-Mec.png" alt="MecSystem" class="logo" />
+          <img
+            src="imagens/logo-Mec.png"
+            alt="MecSystem"
+            class="logo"
+          />
           <span>Cadastro da Oficina</span>
         </h1>
       </header>
 
       <main class="main-container">
         <section class="content">
-          <div class="welcome-message">
+
+          <div class="welcome-message" id="boasVindas">
             <h2>Vamos começar!</h2>
             <p>
-              Cadastre os dados da sua mecânica para começar a utilizar o
-              MecSystem.
+              Cadastre os dados da sua mecânica para começar
+              a utilizar o MecSystem.
             </p>
           </div>
 
           <form id="formCadastroOficina">
+
+            <div class="campo-formulario">
+              <label for="emailOficina">E-mail de acesso</label>
+              <input
+                type="email"
+                id="emailOficina"
+                placeholder="Digite seu e-mail"
+                required
+              />
+            </div>
+
+            <div class="campo-formulario">
+              <label for="senhaOficina">Senha</label>
+              <input
+                type="password"
+                id="senhaOficina"
+                placeholder="Crie uma senha"
+                minlength="6"
+                required
+              />
+            </div>
+
+            <div class="campo-formulario">
+              <label for="confirmarSenha">Confirmar senha</label>
+              <input
+                type="password"
+                id="confirmarSenha"
+                placeholder="Digite a senha novamente"
+                required
+              />
+            </div>
+
             <div class="campo-formulario">
               <label for="nomeOficina">Nome da mecânica</label>
               <input
@@ -62,7 +347,38 @@
             <button type="submit" id="btnCadastrarOficina">
               Cadastrar oficina
             </button>
+
           </form>
+
+          <div id="confirmacaoCadastro">
+
+            <div class="icone-confirmacao">✓</div>
+
+            <h2>Conta criada com sucesso!</h2>
+
+            <p>
+              Sua conta foi criada. Enviamos uma solicitação
+              de confirmação para:
+            </p>
+
+            <p id="emailConfirmacao"></p>
+
+            <p>
+              Acesse sua caixa de entrada e clique no link
+              enviado para confirmar seu e-mail.
+            </p>
+
+            <p>
+              Depois, entre no MecSystem com seu e-mail e senha
+              para concluir o cadastro da sua oficina.
+            </p>
+
+            <button type="button" id="btnIrLogin">
+              Ir para o login
+            </button>
+
+          </div>
+
         </section>
       </main>
     </div>
