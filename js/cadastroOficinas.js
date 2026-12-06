@@ -20,77 +20,206 @@ const botaoIrLogin = document.getElementById("btnIrLogin");
 
 const CHAVE_RASCUNHO = "mecsystem_cadastro_oficina";
 
-// Recuperar dados salvos anteriormente
-const rascunho = localStorage.getItem(CHAVE_RASCUNHO);
+let usuarioAutenticado = null;
 
-if (rascunho) {
+// Exibir mensagens
+function mostrarMensagem(texto, tipo = "erro") {
+  mensagem.textContent = texto;
+  mensagem.className = `mensagem ${tipo}`;
+}
+
+// Controlar botão de cadastro
+function controlarBotao(carregando) {
+  botaoCadastrar.disabled = carregando;
+  botaoCadastrar.textContent = carregando
+    ? "Cadastrando..."
+    : usuarioAutenticado
+      ? "Concluir cadastro"
+      : "Cadastrar oficina";
+}
+
+// Recuperar rascunho
+function recuperarRascunho(email) {
   try {
-    const dados = JSON.parse(rascunho);
+    const dados = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) || "null");
 
-    campoEmail.value = dados.email || "";
-    campoOficina.value = dados.nomeOficina || "";
-    campoProprietario.value = dados.proprietario || "";
-    campoUsuario.value = dados.nomeUsuario || "";
+    if (dados && dados.email?.toLowerCase() === email?.toLowerCase()) {
+      return dados;
+    }
   } catch (error) {
     console.error("Erro ao recuperar cadastro:", error);
   }
+
+  return {};
 }
 
-// Salvar os dados não sensíveis
+// Salvar rascunho sem senha
 function salvarRascunho(dados) {
-  localStorage.setItem(
-    CHAVE_RASCUNHO,
-    JSON.stringify(dados)
-  );
+  localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(dados));
 }
 
-// Mostrar tela de confirmação
+// Mostrar confirmação de e-mail
 function mostrarConfirmacao(email) {
   formCadastro.style.display = "none";
   boasVindas.style.display = "none";
-  mensagem.textContent = "";
 
+  mensagem.textContent = "";
   emailConfirmacao.textContent = email;
 
   confirmacaoCadastro.style.display = "block";
 }
 
-// Ir para a tela de login
+// Ir para o login
 botaoIrLogin.addEventListener("click", () => {
   window.location.href = "./login.html";
 });
 
-// Criar a oficina vinculada ao usuário autenticado
-async function criarOficina() {
-  const nomeOficina = campoOficina.value.trim();
-  const proprietario = campoProprietario.value.trim();
-  const nomeUsuario = campoUsuario.value.trim();
-
-  const { data, error } = await supabase.rpc(
-    "criar_oficina_inicial",
-    {
-      p_nome_oficina: nomeOficina,
-      p_proprietario: proprietario,
-      p_nome_usuario: nomeUsuario,
-    }
-  );
+// Verificar se o usuário já possui oficina
+async function verificarOficina(user) {
+  const { data, error } = await supabase
+    .from("usuarios")
+    .select("oficina_id")
+    .eq("id", user.id)
+    .maybeSingle();
 
   if (error) {
     throw error;
   }
 
+  return Boolean(data?.oficina_id);
+}
+
+// Criar oficina
+async function criarOficina() {
+  const nomeOficina = campoOficina.value.trim();
+  const proprietario = campoProprietario.value.trim();
+  const nomeUsuario = campoUsuario.value.trim();
+
+  if (!nomeOficina || !proprietario || !nomeUsuario) {
+    throw new Error("Preencha todos os dados da oficina.");
+  }
+
+  const { data, error } = await supabase.rpc("criar_oficina_inicial", {
+    p_nome_oficina: nomeOficina,
+    p_proprietario: proprietario,
+    p_nome_usuario: nomeUsuario,
+  });
+
+  if (error) {
+    // Verificar se a oficina já foi criada
+    // por outra aba ou tentativa anterior
+    if (usuarioAutenticado && (await verificarOficina(usuarioAutenticado))) {
+      window.location.replace("./index.html");
+      return;
+    }
+
+    throw error;
+  }
+
   if (!data) {
-    throw new Error(
-      "A oficina não retornou um identificador."
-    );
+    throw new Error("A oficina não retornou um identificador.");
   }
 
   localStorage.removeItem(CHAVE_RASCUNHO);
 
-  mensagem.textContent = "Oficina cadastrada com sucesso!";
-  mensagem.className = "mensagem sucesso";
+  mostrarMensagem("Oficina cadastrada com sucesso!", "sucesso");
 
-  window.location.href = "./index.html";
+  window.location.replace("./index.html");
+}
+
+// Preparar formulário para usuário autenticado
+function prepararCadastroAutenticado(user) {
+  usuarioAutenticado = user;
+
+  campoEmail.value = user.email || "";
+  campoEmail.readOnly = true;
+
+  // Não solicitar novamente a senha
+  campoSenha.required = false;
+  campoConfirmarSenha.required = false;
+
+  campoSenha.value = "";
+  campoConfirmarSenha.value = "";
+
+  campoSenha.closest(".campo-formulario").style.display = "none";
+
+  campoConfirmarSenha.closest(".campo-formulario").style.display = "none";
+
+  const metadados = user.user_metadata || {};
+  const rascunho = recuperarRascunho(user.email);
+
+  campoOficina.value = metadados.nomeOficina || rascunho.nomeOficina || "";
+
+  campoProprietario.value =
+    metadados.proprietario || rascunho.proprietario || "";
+
+  campoUsuario.value = metadados.nomeUsuario || rascunho.nomeUsuario || "";
+
+  boasVindas.querySelector("h2").textContent = "Conclua seu cadastro!";
+
+  boasVindas.querySelector("p").textContent =
+    "Confirme os dados da sua oficina para acessar o MecSystem.";
+
+  botaoCadastrar.textContent = "Concluir cadastro";
+}
+
+// Inicializar página
+async function inicializar() {
+  controlarBotao(true);
+
+  try {
+    const { data: sessao, error: erroSessao } =
+      await supabase.auth.getSession();
+
+    if (erroSessao) {
+      throw erroSessao;
+    }
+
+    // Usuário ainda não autenticado
+    if (!sessao.session) {
+      return;
+    }
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      return;
+    }
+
+    usuarioAutenticado = data.user;
+
+    // Se já possui oficina, acessar o sistema
+    if (await verificarOficina(usuarioAutenticado)) {
+      window.location.replace("./index.html");
+      return;
+    }
+
+    prepararCadastroAutenticado(usuarioAutenticado);
+
+    const metadados = usuarioAutenticado.user_metadata || {};
+
+    // Concluir automaticamente novos cadastros
+    // que possuem os dados nos metadados
+    if (
+      metadados.nomeOficina?.trim() &&
+      metadados.proprietario?.trim() &&
+      metadados.nomeUsuario?.trim()
+    ) {
+      await criarOficina();
+    }
+  } catch (error) {
+    console.error("Erro ao inicializar cadastro:", error);
+
+    mostrarMensagem(
+      error.message || "Não foi possível verificar seu cadastro.",
+    );
+  } finally {
+    controlarBotao(false);
+  }
 }
 
 // Enviar formulário
@@ -100,7 +229,7 @@ formCadastro.addEventListener("submit", async (event) => {
   mensagem.textContent = "";
   mensagem.className = "mensagem";
 
-  const email = campoEmail.value.trim();
+  const email = campoEmail.value.trim().toLowerCase();
   const senha = campoSenha.value;
   const confirmarSenha = campoConfirmarSenha.value;
 
@@ -108,90 +237,82 @@ formCadastro.addEventListener("submit", async (event) => {
   const proprietario = campoProprietario.value.trim();
   const nomeUsuario = campoUsuario.value.trim();
 
-  if (
-    !email ||
-    !senha ||
-    !confirmarSenha ||
-    !nomeOficina ||
-    !proprietario ||
-    !nomeUsuario
-  ) {
-    mensagem.textContent = "Preencha todos os campos.";
-    mensagem.classList.add("erro");
+  if (!email || !nomeOficina || !proprietario || !nomeUsuario) {
+    mostrarMensagem("Preencha todos os campos.");
     return;
   }
 
-  if (senha.length < 6) {
-    mensagem.textContent =
-      "A senha deve ter pelo menos 6 caracteres.";
-
-    mensagem.classList.add("erro");
-    return;
-  }
-
-  if (senha !== confirmarSenha) {
-    mensagem.textContent = "As senhas não coincidem.";
-    mensagem.classList.add("erro");
-    return;
-  }
-
-  botaoCadastrar.disabled = true;
-  botaoCadastrar.textContent = "Cadastrando...";
-
-  const dadosCadastro = {
-    email,
-    nomeOficina,
-    proprietario,
-    nomeUsuario,
-  };
-
-  salvarRascunho(dadosCadastro);
-
-  try {
-    // Verificar se existe uma sessão ativa
-    const { data: dadosSessao, error: erroSessao } =
-      await supabase.auth.getSession();
-
-    if (erroSessao) {
-      throw erroSessao;
+  // Validar senha somente para novas contas
+  if (!usuarioAutenticado) {
+    if (senha.length < 6) {
+      mostrarMensagem("A senha deve ter pelo menos 6 caracteres.");
+      return;
     }
 
-    const usuario = dadosSessao.session?.user;
+    if (senha !== confirmarSenha) {
+      mostrarMensagem("As senhas não coincidem.");
+      return;
+    }
+  }
 
-    // Se já estiver autenticado, cadastrar somente a oficina
-    if (usuario) {
+  controlarBotao(true);
+
+  try {
+    // Usuário já autenticado
+    if (usuarioAutenticado) {
       await criarOficina();
       return;
     }
 
-    // Criar uma nova conta
+    // Guardar dados cadastrais sem senha
+    salvarRascunho({
+      email,
+      nomeOficina,
+      proprietario,
+      nomeUsuario,
+    });
+
+    // Criar nova conta
     const { data, error } = await supabase.auth.signUp({
       email,
       password: senha,
+
+      options: {
+        emailRedirectTo: new URL(
+          "./cadastro-oficina.html",
+          window.location.href,
+        ).href,
+
+        data: {
+          nomeOficina,
+          proprietario,
+          nomeUsuario,
+        },
+      },
     });
 
     if (error) {
       throw error;
     }
 
-    // Se não houver sessão, aguardar confirmação de e-mail
+    // Aguardar confirmação do e-mail
     if (!data.session) {
       mostrarConfirmacao(email);
       return;
     }
 
-    // Se houver sessão, criar a oficina
-    await criarOficina();
+    // Caso exista uma sessão imediata
+    usuarioAutenticado = data.user;
 
+    await criarOficina();
   } catch (error) {
     console.error("Erro ao cadastrar oficina:", error);
 
-    mensagem.textContent =
-      error.message || "Não foi possível cadastrar a oficina.";
-
-    mensagem.className = "mensagem erro";
-
-    botaoCadastrar.disabled = false;
-    botaoCadastrar.textContent = "Cadastrar oficina";
+    mostrarMensagem(error.message || "Não foi possível cadastrar a oficina.");
+  } finally {
+    controlarBotao(false);
   }
 });
+
+// Iniciar página
+await inicializar();

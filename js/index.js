@@ -4,32 +4,35 @@ import { supabase } from "./supabaseCliente.js";
 const nomeOficinaElemento = document.getElementById("nomeOficina");
 const nomeUsuarioElemento = document.getElementById("nomeUsuario");
 
-// Verificar usuário autenticado
-const {
-  data: { user },
-  error: erroLogin,
-} = await supabase.auth.getUser();
-
-if (erroLogin || !user) {
-  window.location.href = "./login.html";
-}
-
-// Buscar dados do usuário e sua oficina
+// Carregar dados do usuário e da oficina
 async function carregarDadosOficina() {
   try {
+    // Verificar usuário autenticado
+    const {
+      data: { user },
+      error: erroLogin,
+    } = await supabase.auth.getUser();
+
+    // Se não estiver autenticado, voltar ao login
+    if (erroLogin || !user) {
+      window.location.replace("./login.html");
+      return;
+    }
+
     // Buscar perfil do usuário
     const { data: usuario, error: erroUsuario } = await supabase
       .from("usuarios")
       .select("nome, oficina_id")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
     if (erroUsuario) {
       throw erroUsuario;
     }
 
+    // Se não possuir oficina, concluir cadastro
     if (!usuario || !usuario.oficina_id) {
-      window.location.href = "./cadastro-oficina.html";
+      window.location.replace("./cadastro-oficina.html");
       return;
     }
 
@@ -44,19 +47,25 @@ async function carregarDadosOficina() {
       throw erroOficina;
     }
 
-    // Mostrar informações na página
-    nomeOficinaElemento.textContent = oficina.nome;
-    nomeUsuarioElemento.textContent = `Usuário: ${usuario.nome}`;
+    // Mostrar nome da oficina
+    if (nomeOficinaElemento) {
+      nomeOficinaElemento.textContent = oficina.nome;
+    }
+
+    // Mostrar nome do usuário
+    if (nomeUsuarioElemento) {
+      nomeUsuarioElemento.textContent = `Usuário: ${usuario.nome}`;
+    }
 
     console.log("MecSystem: dados carregados com sucesso!");
   } catch (error) {
     console.error("Erro ao carregar dados da oficina:", error);
 
-    nomeOficinaElemento.textContent = "Erro ao carregar oficina";
+    if (nomeOficinaElemento) {
+      nomeOficinaElemento.textContent = "Erro ao carregar oficina";
+    }
   }
 }
 
 // Executar carregamento
-if (user) {
-  await carregarDadosOficina();
-}
+await carregarDadosOficina();
