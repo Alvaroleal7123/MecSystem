@@ -56,6 +56,7 @@
         border: none;
         border-radius: 16px;
         box-shadow: 0 10px 35px rgba(0, 0, 0, 0.13);
+        box-sizing: border-box;
       }
 
       .pagina-cadastro-oficina .welcome-message {
@@ -78,7 +79,7 @@
 
       .pagina-cadastro-oficina #formCadastroOficina {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 20px;
       }
 
@@ -86,6 +87,7 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+        min-width: 0;
       }
 
       .pagina-cadastro-oficina .campo-formulario label {
@@ -105,6 +107,7 @@
         font-size: 15px;
         outline: none;
         transition: 0.2s;
+        box-sizing: border-box;
       }
 
       .pagina-cadastro-oficina .campo-formulario input:focus {
@@ -113,11 +116,139 @@
         box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
       }
 
+      /* CAMPOS DE SENHA */
+
+      .pagina-cadastro-oficina .campo-senha {
+        position: relative;
+        width: 100%;
+      }
+
+      .pagina-cadastro-oficina .campo-senha input {
+        padding-right: 50px;
+      }
+
+      .pagina-cadastro-oficina .alternar-senha {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 7px;
+        margin: 0;
+        width: auto;
+        color: #667085;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none;
+      }
+
+      .pagina-cadastro-oficina .alternar-senha:hover {
+        background: transparent;
+        color: #3498db;
+      }
+
+      .pagina-cadastro-oficina .alternar-senha svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      /* REQUISITOS DE SENHA */
+
+      .pagina-cadastro-oficina .requisitos-senha {
+        grid-column: 1 / -1;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 16px;
+      }
+
+      .pagina-cadastro-oficina .requisitos-senha h3 {
+        font-size: 14px;
+        color: #344054;
+        margin: 0 0 12px;
+      }
+
+      .pagina-cadastro-oficina .barra-senha {
+        width: 100%;
+        height: 7px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .pagina-cadastro-oficina #barraForcaSenha {
+        width: 0;
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.3s, background 0.3s;
+      }
+
+      .pagina-cadastro-oficina #textoForcaSenha {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        color: #667085;
+        margin-bottom: 14px;
+      }
+
+      .pagina-cadastro-oficina .lista-requisitos {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .pagina-cadastro-oficina .lista-requisitos li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #667085;
+        transition: color 0.2s;
+      }
+
+      .pagina-cadastro-oficina .lista-requisitos li::before {
+        content: "○";
+        font-size: 17px;
+        font-weight: bold;
+      }
+
+      .pagina-cadastro-oficina .lista-requisitos li.valido {
+        color: #218838;
+      }
+
+      .pagina-cadastro-oficina .lista-requisitos li.valido::before {
+        content: "✓";
+      }
+
+      .pagina-cadastro-oficina #statusConfirmarSenha {
+        font-size: 12px;
+        min-height: 16px;
+        color: #667085;
+      }
+
+      .pagina-cadastro-oficina #statusConfirmarSenha.valido {
+        color: #218838;
+      }
+
+      .pagina-cadastro-oficina #statusConfirmarSenha.invalido {
+        color: #c62828;
+      }
+
+      /* MENSAGENS */
+
       .pagina-cadastro-oficina #mensagem {
         grid-column: 1 / -1;
         text-align: center;
         font-size: 14px;
         line-height: 1.5;
+        overflow-wrap: anywhere;
       }
 
       .pagina-cadastro-oficina #mensagem.erro {
@@ -146,7 +277,7 @@
       }
 
       .pagina-cadastro-oficina #btnCadastrarOficina:disabled {
-        opacity: 0.65;
+        opacity: 0.55;
         cursor: not-allowed;
       }
 
@@ -198,6 +329,8 @@
         background: #247bb5;
       }
 
+      /* RESPONSIVIDADE */
+
       @media (max-width: 768px) {
         .pagina-cadastro-oficina .container {
           width: 100%;
@@ -242,8 +375,13 @@
           gap: 17px;
         }
 
+        .pagina-cadastro-oficina .lista-requisitos {
+          grid-template-columns: 1fr;
+        }
+
         .pagina-cadastro-oficina #mensagem,
-        .pagina-cadastro-oficina #btnCadastrarOficina {
+        .pagina-cadastro-oficina #btnCadastrarOficina,
+        .pagina-cadastro-oficina .requisitos-senha {
           grid-column: 1;
         }
 
@@ -287,29 +425,83 @@
                 type="email"
                 id="emailOficina"
                 placeholder="Digite seu e-mail"
+                autocomplete="email"
                 required
               />
             </div>
 
             <div class="campo-formulario">
               <label for="senhaOficina">Senha</label>
-              <input
-                type="password"
-                id="senhaOficina"
-                placeholder="Crie uma senha"
-                minlength="6"
-                required
-              />
+
+              <div class="campo-senha">
+                <input
+                  type="password"
+                  id="senhaOficina"
+                  placeholder="Crie uma senha"
+                  minlength="12"
+                  autocomplete="new-password"
+                  aria-describedby="requisitosSenha"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="alternar-senha"
+                  data-alvo="senhaOficina"
+                  aria-label="Mostrar senha"
+                  aria-pressed="false"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div class="campo-formulario">
               <label for="confirmarSenha">Confirmar senha</label>
-              <input
-                type="password"
-                id="confirmarSenha"
-                placeholder="Digite a senha novamente"
-                required
-              />
+
+              <div class="campo-senha">
+                <input
+                  type="password"
+                  id="confirmarSenha"
+                  placeholder="Digite a senha novamente"
+                  autocomplete="new-password"
+                  aria-describedby="statusConfirmarSenha"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="alternar-senha"
+                  data-alvo="confirmarSenha"
+                  aria-label="Mostrar confirmação de senha"
+                  aria-pressed="false"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+
+              <span
+                id="statusConfirmarSenha"
+                aria-live="polite"
+              ></span>
             </div>
 
             <div class="campo-formulario">
@@ -318,8 +510,45 @@
                 type="text"
                 id="nomeOficina"
                 placeholder="Ex: Mecânica do João"
+                autocomplete="organization"
                 required
               />
+            </div>
+
+            <div class="requisitos-senha" id="requisitosSenha">
+
+              <h3>Requisitos de segurança da senha</h3>
+
+              <div class="barra-senha">
+                <div id="barraForcaSenha"></div>
+              </div>
+
+              <span id="textoForcaSenha" aria-live="polite">
+                Aguardando senha
+              </span>
+
+              <ul class="lista-requisitos">
+                <li id="reqTamanho">
+                  Mínimo de 12 caracteres
+                </li>
+
+                <li id="reqMaiuscula">
+                  Uma letra maiúscula
+                </li>
+
+                <li id="reqMinuscula">
+                  Uma letra minúscula
+                </li>
+
+                <li id="reqNumero">
+                  Um número
+                </li>
+
+                <li id="reqEspecial">
+                  Um caractere especial
+                </li>
+              </ul>
+
             </div>
 
             <div class="campo-formulario">
@@ -342,9 +571,18 @@
               />
             </div>
 
-            <p id="mensagem" class="mensagem"></p>
+            <p
+              id="mensagem"
+              class="mensagem"
+              role="status"
+              aria-live="polite"
+            ></p>
 
-            <button type="submit" id="btnCadastrarOficina">
+            <button
+              type="submit"
+              id="btnCadastrarOficina"
+              disabled
+            >
               Cadastrar oficina
             </button>
 

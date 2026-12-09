@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Redefinir senha - MecSystem</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #101827;
+        padding: 20px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 460px;
+        background: white;
+        border-radius: 12px;
+        padding: 35px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+      }
+
+      .logo {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .logo img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+      }
+
+      .logo h1 {
+        color: #172b4d;
+        margin-bottom: 10px;
+      }
+
+      .logo h2 {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .logo p {
+        font-size: 14px;
+        color: #777;
+      }
+
+      .campo {
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .senha-container {
+        position: relative;
+      }
+
+      input {
+        width: 100%;
+        padding: 13px 45px 13px 13px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: #2563eb;
+      }
+
+      .mostrar-senha {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: #666;
+      }
+
+      .mostrar-senha svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .requisitos {
+        background: #f3f4f6;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .requisitos ul {
+        list-style: none;
+        margin-top: 12px;
+      }
+
+      .requisitos li {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 7px;
+      }
+
+      .requisitos li::before {
+        content: "○ ";
+      }
+
+      .requisitos li.valido {
+        color: #15803d;
+      }
+
+      .requisitos li.valido::before {
+        content: "✓ ";
+      }
+
+      .barra {
+        height: 7px;
+        background: #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      #barraForcaSenha {
+        height: 100%;
+        width: 0;
+        background: #dc2626;
+        transition: 0.2s;
+      }
+
+      #textoForcaSenha {
+        font-size: 12px;
+        color: #555;
+      }
+
+      #statusConfirmarSenha {
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      .btn-alterar {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .btn-alterar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .mensagem {
+        margin-top: 15px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .erro {
+        color: #dc2626;
+      }
+
+      .sucesso {
+        color: #15803d;
+      }
+
+      .voltar {
+        text-align: center;
+        margin-top: 22px;
+      }
+
+      .voltar a {
+        color: #2563eb;
+        font-size: 14px;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .rodape {
+        text-align: center;
+        font-size: 12px;
+        color: #888;
+        margin-top: 25px;
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 25px 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="container">
+      <div class="logo">
+        <img src="imagens/logo-mecsystem.png" alt="MecSystem" />
+        <h1>MecSystem</h1>
+        <h2>Redefinir senha</h2>
+        <p>Crie uma nova senha para sua conta.</p>
+      </div>
+
+      <form id="formRedefinirSenha" method="post" action="#" hidden>
+        <div class="campo">
+          <label for="novaSenha">Nova senha</label>
+
+          <div class="senha-container">
+            <input
+              type="password"
+              id="novaSenha"
+              autocomplete="new-password"
+              minlength="12"
+              required
+            />
+
+            <button
+              type="button"
+              class="mostrar-senha"
+              data-campo="novaSenha"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="requisitos">
+          <div class="barra">
+            <div id="barraForcaSenha"></div>
+          </div>
+
+          <p id="textoForcaSenha">Requisitos da senha</p>
+
+          <ul>
+            <li id="reqTamanho">Mínimo de 12 caracteres</li>
+            <li id="reqMaiuscula">Uma letra maiúscula</li>
+            <li id="reqMinuscula">Uma letra minúscula</li>
+            <li id="reqNumero">Um número</li>
+            <li id="reqEspecial">Um caractere especial</li>
+          </ul>
+        </div>
+
+        <div class="campo">
+          <label for="confirmarSenha">Confirmar nova senha</label>
+
+          <div class="senha-container">
+            <input
+              type="password"
+              id="confirmarSenha"
+              autocomplete="new-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="mostrar-senha"
+              data-campo="confirmarSenha"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <p id="statusConfirmarSenha" aria-live="polite"></p>
+        </div>
+
+        <button
+          type="submit"
+          id="btnAlterarSenha"
+          class="btn-alterar"
+          disabled
+        >
+          Alterar senha
+        </button>
+      </form>
+
+      <p id="mensagem" class="mensagem" aria-live="polite">
+        Verificando link de recuperação...
+      </p>
+
+      <div class="voltar">
+        <a href="./login.html">Voltar para o login</a>
+      </div>
+
+      <div class="rodape">
+        &copy; 2026 MecSystem - Todos os direitos reservados
+      </div>
+    </main>
+
+    <script type="module" src="./js/redefinirSenha.js"></script>
+  </body>
+</html>
